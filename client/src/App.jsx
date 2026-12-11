@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import TextInput from './components/TextInput'
 import LanguageSelector from './components/LanguageSelector'
 import VoiceSelector from './components/VoiceSelector'
@@ -6,6 +6,7 @@ import GenerateButton from './components/GenerateButton'
 import AudioPlayer from './components/AudioPlayer'
 import DownloadButton from './components/DownloadButton'
 import ErrorMessage from './components/ErrorMessage'
+import { fetchVoices } from './services/api'
 
 const MAX_LENGTH = 500
 
@@ -14,6 +15,50 @@ function App() {
   const [error, setError] = useState('')
   const [audioUrl, setAudioUrl] = useState('')
   const [loading, setLoading] = useState(false)
+
+  const [allVoices, setAllVoices] = useState([])
+  const [voicesLoading, setVoicesLoading] = useState(true)
+  const [language, setLanguage] = useState('')
+  const [voice, setVoice] = useState('')
+
+  // Load voices from the backend once, when the page opens
+  useEffect(() => {
+    fetchVoices()
+      .then((voices) => {
+        setAllVoices(voices)
+        if (voices.length > 0) {
+          setLanguage(voices[0].language)
+          setVoice(voices[0].name)
+        }
+      })
+      .catch(() => {
+        setError('Cannot load voices. Make sure the backend server is running.')
+      })
+      .finally(() => setVoicesLoading(false))
+  }, [])
+
+  // Unique list of languages built from the voices
+  const languages = useMemo(() => {
+    const seen = new Map()
+    allVoices.forEach((v) => {
+      if (!seen.has(v.language)) {
+        seen.set(v.language, { code: v.language, name: v.languageName })
+      }
+    })
+    return Array.from(seen.values())
+  }, [allVoices])
+
+  // Only voices for the selected language
+  const voicesForLanguage = useMemo(
+    () => allVoices.filter((v) => v.language === language),
+    [allVoices, language]
+  )
+
+  const handleLanguageChange = (code) => {
+    setLanguage(code)
+    const first = allVoices.find((v) => v.language === code)
+    setVoice(first ? first.name : '')
+  }
 
   const handleClear = () => {
     setText('')
@@ -30,15 +75,19 @@ function App() {
       setError(`Text is too long. Maximum is ${MAX_LENGTH} characters.`)
       return
     }
+    if (!language || !voice) {
+      setError('Please select a language and a voice.')
+      return
+    }
 
     setError('')
     setLoading(true)
 
-    // Temporary fake delay. The real backend call comes in later phases.
+    // Temporary fake delay. The real /api/tts call comes in Phase 6.
     setTimeout(() => {
       setLoading(false)
-      setError('Backend not connected yet. This is expected in Phase 3.')
-    }, 1500)
+      setError(`Ready to send: ${language} / ${voice}. TTS is connected in Phase 6.`)
+    }, 1000)
   }
 
   return (
@@ -57,8 +106,18 @@ function App() {
           />
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <LanguageSelector />
-            <VoiceSelector />
+            <LanguageSelector
+              languages={languages}
+              value={language}
+              onChange={handleLanguageChange}
+              disabled={voicesLoading || languages.length === 0}
+            />
+            <VoiceSelector
+              voices={voicesForLanguage}
+              value={voice}
+              onChange={setVoice}
+              disabled={voicesLoading || voicesForLanguage.length === 0}
+            />
           </div>
 
           <GenerateButton onClick={handleGenerate} loading={loading} />
