@@ -1,10 +1,10 @@
-function GenerateButton({ onClick, loading = false }) {
+function GenerateButton({ onClick, loading }) {
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={loading}
-      className="w-full rounded-lg bg-indigo-600 px-4 py-3 font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-indigo-300"
+      className="w-full rounded-lg bg-indigo-600 py-3 font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
     >
       {loading ? 'Generating...' : 'Generate Speech'}
     </button>

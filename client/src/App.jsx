@@ -6,7 +6,7 @@ import GenerateButton from './components/GenerateButton'
 import AudioPlayer from './components/AudioPlayer'
 import DownloadButton from './components/DownloadButton'
 import ErrorMessage from './components/ErrorMessage'
-import { fetchVoices } from './services/api'
+import { fetchVoices, generateSpeech } from './services/api'
 
 const MAX_LENGTH = 500
 
@@ -21,7 +21,6 @@ function App() {
   const [language, setLanguage] = useState('')
   const [voice, setVoice] = useState('')
 
-  // Load voices from the backend once, when the page opens
   useEffect(() => {
     fetchVoices()
       .then((voices) => {
@@ -37,7 +36,6 @@ function App() {
       .finally(() => setVoicesLoading(false))
   }, [])
 
-  // Unique list of languages built from the voices
   const languages = useMemo(() => {
     const seen = new Map()
     allVoices.forEach((v) => {
@@ -48,7 +46,6 @@ function App() {
     return Array.from(seen.values())
   }, [allVoices])
 
-  // Only voices for the selected language
   const voicesForLanguage = useMemo(
     () => allVoices.filter((v) => v.language === language),
     [allVoices, language]
@@ -66,7 +63,7 @@ function App() {
     setAudioUrl('')
   }
 
-  const handleGenerate = () => {
+  const handleGenerate = async () => {
     if (text.trim() === '') {
       setError('Please enter some text before generating speech.')
       return
@@ -81,13 +78,17 @@ function App() {
     }
 
     setError('')
+    setAudioUrl('')
     setLoading(true)
 
-    // Temporary fake delay. The real /api/tts call comes in Phase 6.
-    setTimeout(() => {
+    try {
+      const url = await generateSpeech({ text, language, voice })
+      setAudioUrl(url)
+    } catch (err) {
+      setError(err.message)
+    } finally {
       setLoading(false)
-      setError(`Ready to send: ${language} / ${voice}. TTS is connected in Phase 6.`)
-    }, 1000)
+    }
   }
 
   return (
