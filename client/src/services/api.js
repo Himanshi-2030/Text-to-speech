@@ -18,7 +18,7 @@ export const generateSpeech = async ({ text, language, voice }) => {
     const response = await api.post(
       '/tts',
       { text, language, voice },
-      { timeout: 30000 }
+      { timeout: 45000 }
     )
     return `${API_URL}${response.data.audioUrl}`
   } catch (err) {
