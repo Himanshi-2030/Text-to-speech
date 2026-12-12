@@ -30,7 +30,8 @@ const synthesize = async ({ text, languageCode, speaker }) => {
       }),
       signal: AbortSignal.timeout(20000),
     })
-  } catch {
+  } catch (err) {
+    console.error('Could not reach Sarvam TTS:', err.message)
     throw httpError(503, 'Could not reach the TTS service')
   }
 
