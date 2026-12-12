@@ -1,0 +1,77 @@
+{
+  "info": {
+    "name": "Text-to-Speech API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [{ "key": "baseUrl", "value": "https://tts-backend-e50r.onrender.com" }],
+  "item": [
+    {
+      "name": "Health check (200)",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/api/health", "host": ["{{baseUrl}}"], "path": ["api", "health"] }
+      }
+    },
+    {
+      "name": "Get voices (200)",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/api/voices", "host": ["{{baseUrl}}"], "path": ["api", "voices"] }
+      }
+    },
+    {
+      "name": "TTS - English success (200)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"text\": \"Hello, welcome to the Text-to-Speech application.\",\n  \"language\": \"en-IN\",\n  \"voice\": \"English Female\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": { "raw": "{{baseUrl}}/api/tts", "host": ["{{baseUrl}}"], "path": ["api", "tts"] }
+      }
+    },
+    {
+      "name": "TTS - Hindi success (200)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"text\": \"Hello, welcome to my app\",\n  \"language\": \"hi-IN\",\n  \"voice\": \"Hindi Female\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": { "raw": "{{baseUrl}}/api/tts", "host": ["{{baseUrl}}"], "path": ["api", "tts"] }
+      }
+    },
+    {
+      "name": "TTS - Empty text (400)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"text\": \"\",\n  \"language\": \"en-IN\",\n  \"voice\": \"English Female\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": { "raw": "{{baseUrl}}/api/tts", "host": ["{{baseUrl}}"], "path": ["api", "tts"] }
+      }
+    },
+    {
+      "name": "TTS - Unsupported language (400)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"text\": \"Hello\",\n  \"language\": \"xx-XX\",\n  \"voice\": \"English Female\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": { "raw": "{{baseUrl}}/api/tts", "host": ["{{baseUrl}}"], "path": ["api", "tts"] }
+      }
+    },
+    {
+      "name": "TTS - Invalid voice (400)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"text\": \"Hello\",\n  \"language\": \"en-IN\",\n  \"voice\": \"test\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": { "raw": "{{baseUrl}}/api/tts", "host": ["{{baseUrl}}"], "path": ["api", "tts"] }
+      }
+    },
+    {
+      "name": "TTS - Voice does not match language (400)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"text\": \"Hello\",\n  \"language\": \"en-IN\",\n  \"voice\": \"Hindi Female\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": { "raw": "{{baseUrl}}/api/tts", "host": ["{{baseUrl}}"], "path": ["api", "tts"] }
+      }
+    }
+  ]
+}
