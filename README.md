@@ -110,7 +110,35 @@ Success (`200`):
 
 Tested with Postman (all three endpoints and every error case above) and manually in the browser: empty and long input, language and voice selection, loading state, playback and download.
 
+## Screenshots
+
+**Home page**
+
+![Home page](docs/screenshots/01-home.png)
+
+**Text entered, Hindi selected**
+
+![Text entered](docs/screenshots/02-text-entered.png)
+
+**Generated audio with player and download button**
+
+![Audio generated](docs/screenshots/03-audio-generated.png)
+
+**Validation error for empty text**
+
+![Error message](docs/screenshots/04-error.png)
+
+**Gujarati voice**
+
+![Gujarati](docs/screenshots/05-gujarati.png)
+
 ## Live demo
 
-- Frontend: _to be added after deployment_
-- Backend: _to be added after deployment_
+- Frontend: https://text-to-speech-phi-ashy.vercel.app
+- Backend: https://tts-backend-e50r.onrender.com
+
+Note: the backend runs on a free plan and goes to sleep when idle. The first request after a break can take up to a minute. Open `/api/health` on the backend link first to wake it up.
+
+## Postman collection
+
+The collection is in `docs/postman/TTS.postman_collection.json`. Import it into Postman to test all three endpoints and the error cases.
